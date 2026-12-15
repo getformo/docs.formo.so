@@ -30,7 +30,7 @@ On web, any non-UTM query-string parameters are also added as individual propert
 | `context.user_agent` | Browser user agent | Device user agent (if available) |
 | `context.locale` | Browser language | Device locale |
 | `context.timezone` | Resolved IANA timezone | Resolved IANA timezone |
-| `context.location` | Country based on timezone / location | Country based on timezone / location |
+| `context.location` | Country from the time zone. When the IP address gives a country, Formo replaces it with the country from the IP address and time zone ([Country](/data/what-we-collect#country)). | Same as web |
 | `context.library_name` | `"Formo Web SDK"` | `"Formo React Native SDK"` |
 | `context.library_version` | SDK version | SDK version |
 | `context.browser` | Detected browser name | Not set |
@@ -64,7 +64,7 @@ On web, any non-UTM query-string parameters are also added as individual propert
         "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
         "locale": "en-US",
         "timezone": "Asia/Saigon",
-        "location": "ID",
+        "location": "VN",
         "referrer": "https://chatgpt.com/",
         "utm_source": "chatgpt.com",
         "utm_medium": "",

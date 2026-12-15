@@ -139,10 +139,22 @@ When a request comes through your [reverse proxy](/sdks/web#geolocation), the ed
 
 In both cases Formo keeps only the country code. The IP address is never stored.
 
-Country is the only geographic granularity we collect: we do not derive or store region or city. Where no country can be resolved from the IP address, Formo keeps the country the SDK sent (the web SDK estimates it from the browser time zone), or `unknown` when there is none.
+#### VPN users
+
+A VPN changes the IP address, but it does not change the time zone of the device. For each event from the web or mobile SDK, Formo compares the IP country with the time zone that the browser or device reports:
+
+- If the IP country fits the time zone, Formo uses the IP country. For example, a Vietnamese IP address with the `Asia/Ho_Chi_Minh` time zone gives `VN`.
+- If the IP country does not fit the time zone, Formo uses the country of the time zone. For example, an Australian IP address with the `Asia/Ho_Chi_Minh` time zone gives `VN`.
+- If the time zone does not identify a country (for example, `UTC`), Formo uses the IP country.
+
+This is the country that dashboards, charts, filters and the Users page show. On the Users page, a country that you send with `identify` comes first. Formo also keeps the raw IP country. When the two differ, the Country column on the Users page shows both, for example `VN · IP AU`, and CSV exports have two columns, `Country (derived)` and `Country (IP)`.
+
+A time zone that several countries use cannot tell them apart. For example, Windows in Vietnam can report `Asia/Bangkok`, so a Vietnamese user on a Thai IP address shows as Thailand.
+
+Country is the only geographic granularity we collect: we do not derive or store region or city. Where no country can be resolved from the IP address, Formo uses the country that the SDK sent from the time zone, or `unknown` when there is none.
 
 <Note>
-  Previously, country was inferred from the browser timezone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) on the client side. Edge-based geolocation is more accurate because a single timezone can span multiple countries (for example, the UTC+7 band covers both Thailand and Vietnam). For events sent from a server-side SDK (`server`, `api`, or `import` channels), the location provided by the SDK is preserved, since the request IP belongs to your backend rather than the end user.
+  Before June 2026, country came from the browser time zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) on the client side. From June 2026, it came from the IP address only, so VPN users showed the country of their VPN server. Since December 2026, Formo combines the IP address and the time zone as described above, and past data uses the same rule. For events sent from a server-side SDK (`server`, `api`, or `import` channels), Formo keeps the country that you send, because the request IP belongs to your backend rather than the end user.
 </Note>
 
 ### Language
@@ -250,7 +262,7 @@ You are responsible for ensuring that sensitive data is not collected through fo
 
 <AccordionGroup>
   <Accordion title="How does Formo determine a visitor's country without storing IP addresses?">
-    Formo resolves the visitor's country server-side from the IP address. Usually the network edge does the lookup; behind a reverse proxy, our server does it in memory with local databases. Formo keeps only the ISO 3166-1 alpha-2 country code. The IP address is never stored and never sent to a third party. We collect country only: never region or city. (Earlier versions inferred country from the browser timezone on the client side; edge geolocation replaced this because a single timezone can span multiple countries.)
+    Formo resolves the visitor's country server-side from the IP address. Usually the network edge does the lookup; behind a reverse proxy, our server does it in memory with local databases. Formo keeps only the ISO 3166-1 alpha-2 country code. The IP address is never stored and never sent to a third party. We collect country only: never region or city. When the IP country does not fit the browser or device time zone, for example behind a VPN, Formo uses the country of the time zone. See [Country](#country).
   </Accordion>
   <Accordion title="Does Formo set any cookies?">
     Formo uses first-party cookies for anonymous visitor identification and cross-subdomain tracking (e.g., an `anonymous-id` cookie and session cookies). These are first-party cookies scoped to your domain only. Formo does **not** set any third-party cookies or cross-site tracking cookies. Because Formo does not use third-party cookies, most jurisdictions do not require a cookie consent banner, but consult your legal counsel for your specific case.
