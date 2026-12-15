@@ -147,11 +147,11 @@ A VPN changes the IP address, but it does not change the time zone of the device
 - If the IP country does not fit the time zone, Formo uses the country of the time zone. For example, an Australian IP address with the `Asia/Ho_Chi_Minh` time zone gives `VN`.
 - If the time zone does not identify a country (for example, `UTC`), Formo uses the IP country.
 
-This is the country that dashboards, charts, filters and the Users page show. Formo also keeps the raw IP country. When the two differ, the Country column on the Users page shows both, for example `VN · IP AU`, and CSV exports have two columns, `Country (derived)` and `Country (IP)`.
+This is the country that dashboards, charts, filters and the Users page show. On the Users page, a country that you send with `identify` comes first. Formo also keeps the raw IP country. When the two differ, the Country column on the Users page shows both, for example `VN · IP AU`, and CSV exports have two columns, `Country (derived)` and `Country (IP)`.
 
 A time zone that several countries use cannot tell them apart. For example, Windows in Vietnam can report `Asia/Bangkok`, so a Vietnamese user on a Thai IP address shows as Thailand.
 
-Country is the only geographic granularity we collect: we do not derive or store region or city. Where no country can be resolved from the IP address, Formo uses the country of the browser or device time zone, or `unknown` when there is none.
+Country is the only geographic granularity we collect: we do not derive or store region or city. Where no country can be resolved from the IP address, Formo uses the country that the SDK sent from the time zone, or `unknown` when there is none.
 
 <Note>
   Before June 2026, country came from the browser time zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) on the client side. From June 2026, it came from the IP address only, so VPN users showed the country of their VPN server. Since December 2026, Formo combines the IP address and the time zone as described above, and past data uses the same rule. For events sent from a server-side SDK (`server`, `api`, or `import` channels), Formo keeps the country that you send, because the request IP belongs to your backend rather than the end user.
